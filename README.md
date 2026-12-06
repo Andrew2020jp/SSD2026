@@ -1,10 +1,6 @@
 # SSD2026
 This is a microrepository to excecise pull request in github (2026ver)
 
-# SSD2025
-
-Repository for practice in Software System Development 2025
-
 ## Add your unique line below starting with '\* ' to be formatted as an item.
 
 ### Do not expose your private information because this is a public repository
