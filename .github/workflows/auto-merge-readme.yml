@@ -1,0 +1,39 @@
+name: Auto Merge README
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check files and merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          PR=$(gh pr view "$PR_NUMBER" \
+            --json files,changedFiles,headRefOid)
+
+          if echo "$PR" | jq -e --arg sha "$HEAD_SHA" '
+            .headRefOid == $sha and
+            .changedFiles == 1 and
+            (.files | length == 1) and
+            .files[0].path == "README.md"
+          ' > /dev/null; then
+            gh pr merge "$PR_NUMBER" --squash \
+              --match-head-commit "$HEAD_SHA"
+          else
+            echo "Auto-merge skipped."
+          fi
